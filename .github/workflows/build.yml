@@ -10,7 +10,14 @@ permissions:
 
 jobs:
   build:
-    runs-on: windows-latest
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false # an ARM64 failure must not cancel the x64 build, or the other way round
+      matrix:
+        include:
+          - { name: build, os: windows-latest, artifact: WinRust }
+          - { name: build-arm64, os: windows-11-arm, artifact: WinRust-arm64 }
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: Swatinem/rust-cache@v2
@@ -32,5 +39,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push'
         with:
-          name: WinRust
+          name: ${{ matrix.artifact }}
           path: target/release/plugin-launcher.exe
